@@ -10,7 +10,7 @@ import { useAuth } from '@/components/auth/AuthContext'
 import { api } from '@/lib/api'
 import { formatPrice, cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
-import { CreditCard, Truck, Shield, Lock, ChevronRight, MapPin, Package, ChevronLeft, ShoppingCart } from 'lucide-react'
+import { Shield, Lock, ChevronRight, MapPin, Package, ChevronLeft, ShoppingCart } from 'lucide-react'
 
 const steps = ['Shipping', 'Review']
 

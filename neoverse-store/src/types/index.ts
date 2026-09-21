@@ -117,8 +117,9 @@ export interface CartItem {
 
 export interface Order {
   _id: string;
+  invoiceNumber?: string;
   user: string;
-  items: { product: Product; quantity: number }[];
+  items: { product: Product; quantity: number; price?: number }[];
   shippingAddress: Address;
   paymentMethod: string;
   itemsPrice: number;

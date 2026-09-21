@@ -52,7 +52,7 @@ export default function SettingsPage() {
   if (!prefs) return null
 
   const toggle = (key: string, value: boolean) => {
-    updateMutation.mutate({ [key]: value } as any)
+    updateMutation.mutate({ [key]: value } as Partial<UserPreferences>)
   }
 
   const handleSignOut = async () => {
@@ -104,15 +104,15 @@ export default function SettingsPage() {
                 <p className="text-xs text-white/40">{desc}</p>
               </div>
               <button
-                onClick={() => toggle(key, !(prefs as any)[key])}
+                onClick={() => toggle(key, !prefs[key as keyof UserPreferences])}
                 className={cn(
                   'w-12 h-6 rounded-full transition-colors relative',
-                  (prefs as any)[key] ? 'bg-accent' : 'bg-white/10'
+                  prefs[key as keyof UserPreferences] ? 'bg-accent' : 'bg-white/10'
                 )}
               >
                 <div className={cn(
                   'w-5 h-5 rounded-full bg-white absolute top-0.5 transition-transform',
-                  (prefs as any)[key] ? 'translate-x-6' : 'translate-x-0.5'
+                  prefs[key as keyof UserPreferences] ? 'translate-x-6' : 'translate-x-0.5'
                 )} />
               </button>
             </div>

@@ -11,6 +11,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { auth } from '@/lib/firebase'
 import { api, type ApiResponse } from '@/lib/api'
 import type { User, CartItem } from '@/types'
+import { useCartStore } from '@/store/cart-store'
+import { useWishlistStore } from '@/store/wishlist-store'
 
 interface AuthState {
   user: User | null
@@ -40,6 +42,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null)
   const [authInitialized, setAuthInitialized] = useState(false)
   const queryClient = useQueryClient()
+  const syncCart = useCartStore((state) => state.syncWithServer)
+  const syncWishlist = useWishlistStore((state) => state.syncWithServer)
 
   function setSessionCookie(token: string | null) {
     if (typeof document === 'undefined') return
@@ -88,21 +92,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!firebaseUser) return
-    const localCart = localStorage.getItem('neoverse-cart')
-    if (!localCart) return
-    try {
-      const parsed = JSON.parse(localCart)
-      const items: CartItem[] = parsed?.state?.items || []
-      if (items.length > 0) {
-        api.post('/cart/merge', {
-          items: items.map((item) => ({
-            productId: item.product._id,
-            quantity: item.quantity,
-          })),
-        }).catch(() => {})
+
+    // Sync cart and wishlist with server when user logs in
+    const syncData = async () => {
+      try {
+        await Promise.all([
+          syncCart(),
+          syncWishlist(),
+        ])
+      } catch (error) {
+        console.error('Failed to sync data with server:', error)
       }
-    } catch {}
-  }, [firebaseUser])
+    }
+
+    syncData()
+
+    // Merge local cart with server cart
+    const localCart = localStorage.getItem('neoverse-cart')
+    if (localCart) {
+      try {
+        const parsed = JSON.parse(localCart)
+        const items: CartItem[] = parsed?.state?.items || []
+        if (items.length > 0) {
+          api.post('/cart/merge', {
+            items: items.map((item) => ({
+              productId: item.product._id,
+              quantity: item.quantity,
+            })),
+          }).catch(() => {})
+        }
+      } catch {}
+    }
+  }, [firebaseUser, syncCart, syncWishlist])
 
   const hasSession = !!firebaseUser
 

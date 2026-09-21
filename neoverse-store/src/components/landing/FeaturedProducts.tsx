@@ -102,7 +102,15 @@ export function FeaturedProducts({ initialData }: FeaturedProductsProps) {
                         {product.brand}
                       </p>
                       <Link href={`/products/${product.slug}`}>
-                        <h3 className="truncate text-sm font-semibold text-paper transition-colors hover:text-electric">
+                        <h3
+                          className="text-sm font-semibold text-paper transition-colors hover:text-electric"
+                          style={{
+                            display: '-webkit-box',
+                            WebkitBoxOrient: 'vertical',
+                            WebkitLineClamp: 2,
+                            overflow: 'hidden',
+                          }}
+                        >
                           {product.name}
                         </h3>
                       </Link>

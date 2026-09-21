@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { ShoppingBag, Heart, Search, Menu, X, LogOut, LayoutDashboard, Shield } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { LoginModal } from '@/components/auth/LoginModal'
@@ -32,6 +33,25 @@ export default function Navbar() {
   }, [])
 
   const mobileMenuRef = useRef<HTMLDivElement>(null)
+  const userMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!userMenuOpen) return
+    const node = userMenuRef.current
+    if (!node) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setUserMenuOpen(false)
+    }
+    const handleClick = (e: MouseEvent) => {
+      if (e.target instanceof Node && !node.contains(e.target)) setUserMenuOpen(false)
+    }
+    document.addEventListener('keydown', handleKey)
+    document.addEventListener('mousedown', handleClick)
+    return () => {
+      document.removeEventListener('keydown', handleKey)
+      document.removeEventListener('mousedown', handleClick)
+    }
+  }, [userMenuOpen])
 
   useEffect(() => {
     if (!isMobileMenuOpen) return
@@ -75,11 +95,8 @@ export default function Navbar() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 shrink-0"
-            onClick={handleLinkClick}
-          >
+          <Link href="/" className="flex items-center gap-2 shrink-0" onClick={handleLinkClick}>
+            <Image src="/logo-mark.svg" alt="NeoVerse" width={24} height={24} className="h-6 w-6 shrink-0" />
             <span className="text-xl font-semibold tracking-[-0.03em] text-paper font-display">
               NeoVerse<span className="text-electric">.</span>
             </span>
@@ -135,7 +152,7 @@ export default function Navbar() {
             </Link>
 
             {user ? (
-              <div className="relative">
+              <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserMenuOpen((open) => !open)}
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-electric/30 bg-electric/10 text-sm font-semibold text-electric transition-colors hover:bg-electric/20"

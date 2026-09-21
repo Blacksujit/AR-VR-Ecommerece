@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { MapPin, Navigation, AlertTriangle, Loader2 } from 'lucide-react'
 
 interface StoreMapProps {
@@ -10,6 +10,16 @@ interface StoreMapProps {
 }
 
 type MapLoadState = 'loading' | 'ready' | 'error'
+
+interface GoogleMapsAPI {
+  Map: new (el: HTMLElement, opts: Record<string, unknown>) => unknown
+  Marker: new (opts: Record<string, unknown>) => unknown
+  InfoWindow: new (opts: Record<string, unknown>) => { open: (target: unknown) => void }
+  ControlPosition: Record<string, unknown>
+  Animation: Record<string, unknown>
+  SymbolPath: Record<string, unknown>
+  event: { addListenerOnce: (target: unknown, event: string, handler: () => void) => void }
+}
 
 export default function StoreMap({
   latitude = 40.7128,
@@ -22,37 +32,8 @@ export default function StoreMap({
   const [apiKey, setApiKey] = useState<string | null>(null)
   const scriptLoadedRef = useRef(false)
 
-  useEffect(() => {
-    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || null
-    setApiKey(key)
-    if (!key) {
-      setLoadState('error')
-      return
-    }
-    if (typeof window === 'undefined' || scriptLoadedRef.current) return
-
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      `script[src*="maps.googleapis.com/maps/api/js"]`
-    )
-    if (existingScript) {
-      checkMapReady()
-      return
-    }
-
-    const script = document.createElement('script')
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&callback=initNeoVerseMap`
-    script.async = true
-    script.defer = true
-    script.onerror = () => setLoadState('error')
-    window.initNeoVerseMap = () => {
-      scriptLoadedRef.current = true
-      checkMapReady()
-    }
-    document.head.appendChild(script)
-  }, [])
-
-  function checkMapReady() {
-    const g = (window as any).google
+  const checkMapReady = useCallback(() => {
+    const g = (window as unknown as { google?: { maps: GoogleMapsAPI } }).google
     if (!mapRef.current || !g) {
       setLoadState('error')
       return
@@ -113,7 +94,36 @@ export default function StoreMap({
     } catch {
       setLoadState('error')
     }
-  }
+  }, [latitude, longitude, storeName, storeAddress])
+
+  useEffect(() => {
+    const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || null
+    if (!key) {
+      setLoadState('error')
+      return
+    }
+    setApiKey(key)
+    if (typeof window === 'undefined' || scriptLoadedRef.current) return
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      `script[src*="maps.googleapis.com/maps/api/js"]`
+    )
+    if (existingScript) {
+      checkMapReady()
+      return
+    }
+
+    const script = document.createElement('script')
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&callback=initNeoVerseMap`
+    script.async = true
+    script.defer = true
+    script.onerror = () => setLoadState('error')
+    window.initNeoVerseMap = () => {
+      scriptLoadedRef.current = true
+      checkMapReady()
+    }
+    document.head.appendChild(script)
+  }, [checkMapReady])
 
   function handleGetDirections() {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}&destination_place_id=${encodeURIComponent(storeName)}`

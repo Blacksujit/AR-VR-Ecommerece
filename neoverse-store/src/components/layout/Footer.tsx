@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { Code2, MessageCircle, Camera, Play } from 'lucide-react'
 
 const quickLinks = [
   { label: 'Home', href: '/' },
@@ -15,15 +14,7 @@ const supportLinks = [
   { label: 'FAQ', href: '/faq' },
   { label: 'Shipping', href: '/shipping' },
   { label: 'Returns', href: '/returns' },
-  { label: 'Size Guide', href: '/size-guide' },
   { label: 'Privacy', href: '/privacy' },
-]
-
-const socialLinks = [
-  { icon: Code2, href: 'https://github.com', label: 'GitHub' },
-  { icon: MessageCircle, href: 'https://twitter.com', label: 'Twitter' },
-  { icon: Camera, href: 'https://instagram.com', label: 'Instagram' },
-  { icon: Play, href: 'https://youtube.com', label: 'YouTube' },
 ]
 
 export default function Footer() {
@@ -38,20 +29,6 @@ export default function Footer() {
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
               A more considered way to shop: inspect the object, place it in your space, and decide with better information.
             </p>
-            <div className="mt-6 flex items-center gap-2">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-10 items-center justify-center rounded-control border border-line bg-panel-soft text-muted transition-colors hover:border-electric/40 hover:text-electric"
-                  aria-label={social.label}
-                >
-                  <social.icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
           </div>
 
           <FooterColumn title="Explore" links={quickLinks} />

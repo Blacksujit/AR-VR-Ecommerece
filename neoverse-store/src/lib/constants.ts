@@ -1,13 +1,11 @@
 export const STORE_NAME = 'NeoVerse';
-export const STORE_TAGLINE = 'The Future of Shopping Begins Here.';
+export const STORE_TAGLINE = 'Confidence, built in.';
 
 export const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'Products', href: '/products' },
   { label: 'Categories', href: '/categories' },
   { label: 'VR Showroom', href: '/vr-showroom' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'Docs', href: '/docs' },
 ];
 
 export const CATEGORIES: { name: string; slug: string; image: string }[] = [];

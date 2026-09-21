@@ -8,6 +8,11 @@ import { ProductImage } from '@/components/ui/ProductImage'
 import { Status } from '@/components/ui/status'
 import type { ProductItem } from '@/lib/product-types'
 
+// Reduce motion based on user preference
+const prefersReducedMotion = typeof window !== 'undefined'
+  ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  : false
+
 interface ProductCardProps {
   product: ProductItem
   index: number
@@ -77,16 +82,21 @@ export function ProductCard({ product, index, viewMode }: ProductCardProps) {
   const discountedPrice = calculateDiscountedPrice(product.price, product.discount)
   const showId = product._id || product.slug
 
+  const animationProps = prefersReducedMotion
+    ? { initial: { opacity: 1 }, animate: { opacity: 1 }, transition: { duration: 0 } }
+    : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: Math.min(index * 0.035, 0.28), duration: 0.3 } }
+
   return (
     <motion.article
       key={showId}
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(index * 0.035, 0.28), duration: 0.3 }}
+      {...animationProps}
       className={viewMode === 'grid' ? undefined : 'border-b border-line pb-4'}
     >
       {viewMode === 'grid' ? (
-        <div className="group overflow-hidden rounded-surface border border-line bg-panel transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-electric/40 hover:shadow-soft">
+        <div className={cn(
+          'group overflow-hidden rounded-surface border border-line bg-panel transition-[border-color,box-shadow,transform] duration-200',
+          !prefersReducedMotion && 'hover:-translate-y-0.5 hover:border-electric/40 hover:shadow-soft'
+        )}>
           <Link href={`/products/${product.slug}`} className="block" aria-label={`Inspect ${product.name}`}>
             <MediaFrame product={product} />
           </Link>

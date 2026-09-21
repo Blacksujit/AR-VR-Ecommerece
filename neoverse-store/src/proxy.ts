@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { isProtectedPath } from '@/lib/route-policy'
 
+function isProtectedPath(pathname: string): boolean {
+  const protectedPaths = ['/dashboard', '/wishlist', '/checkout', '/orders']
+  return protectedPaths.some(path => pathname.startsWith(path))
+}
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -10,9 +13,10 @@ export function proxy(req: NextRequest) {
   if (isProtected) {
     const authToken = req.cookies.get('__session')?.value
     if (!authToken) {
-      const signInUrl = new URL('/sign-in', req.url)
-      signInUrl.searchParams.set('redirect', pathname)
-      return NextResponse.redirect(signInUrl)
+      const homeUrl = new URL('/', req.url)
+      homeUrl.searchParams.set('login', 'true')
+      homeUrl.searchParams.set('returnUrl', pathname)
+      return NextResponse.redirect(homeUrl)
     }
   }
 

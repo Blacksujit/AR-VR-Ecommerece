@@ -176,9 +176,12 @@ export default function OrdersPage() {
                         <Eye className="w-3.5 h-3.5" /> Track Order
                       </button>
                     )}
-                    <button className="flex items-center gap-1.5 text-xs text-white/40 hover:text-white transition-colors">
+                    <Link
+                      href={`/dashboard/orders/${order._id}/invoice`}
+                      className="flex items-center gap-1.5 text-xs text-white/40 hover:text-white transition-colors"
+                    >
                       <Download className="w-3.5 h-3.5" /> Invoice
-                    </button>
+                    </Link>
                   </div>
                 </Card>
               </motion.div>

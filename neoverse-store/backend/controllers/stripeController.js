@@ -1,6 +1,12 @@
+const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const User = require('../models/User');
 const { AppError } = require('../middleware/errorHandler');
+
+const SHIPPING_THRESHOLD = 100;
+const SHIPPING_PRICE = 9.99;
+const TAX_RATE = 0.08;
 
 
 let stripeInstance = null;
@@ -51,8 +57,8 @@ const createCheckoutSession = async (req, res, next) => {
     }
 
     quote.subtotal = Number(quote.subtotal.toFixed(2));
-    quote.shipping = quote.subtotal >= 100 ? 0 : 9.99;
-    quote.tax = Number((quote.subtotal * 0.08).toFixed(2));
+    quote.shipping = quote.subtotal >= SHIPPING_THRESHOLD ? 0 : SHIPPING_PRICE;
+    quote.tax = Number((quote.subtotal * TAX_RATE).toFixed(2));
     quote.total = Number((quote.subtotal + quote.shipping + quote.tax).toFixed(2));
 
     const lineItems = quote.items.map(({ product, quantity, unitPrice }) => {
@@ -64,12 +70,28 @@ const createCheckoutSession = async (req, res, next) => {
             name: product.name,
             images: validImages.length > 0 ? [validImages[0]] : undefined,
             description: product.description?.substring(0, 200),
+            metadata: { productId: product._id.toString() },
           },
           unit_amount: Math.round(unitPrice * 100),
         },
         quantity,
       };
     });
+
+    const taxAmount = Math.round(quote.tax * 100);
+    if (taxAmount > 0) {
+      lineItems.push({
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: `Estimated Tax (${Math.round(TAX_RATE * 100)}%)`,
+            metadata: { kind: 'tax' },
+          },
+          unit_amount: taxAmount,
+        },
+        quantity: 1,
+      });
+    }
 
     const itemsPrice = quote.subtotal;
     const shippingPrice = quote.shipping;
@@ -121,6 +143,108 @@ const createCheckoutSession = async (req, res, next) => {
   }
 };
 
+const resolveShippingAddress = (session, metadata) => {
+  const fromStripe = {
+    fullName: session.customer_details?.name || '',
+    phone: session.customer_details?.phone || '',
+    street: session.shipping_details?.address?.line1 || '',
+    city: session.shipping_details?.address?.city || '',
+    state: session.shipping_details?.address?.state || '',
+    zip: session.shipping_details?.address?.postal_code || '',
+    country: session.shipping_details?.address?.country || '',
+  };
+
+  const raw = metadata?.shippingAddress;
+  if (!raw || raw === '{}') return fromStripe;
+
+  try {
+    const parsed = JSON.parse(raw);
+    const merged = { ...fromStripe };
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === 'string' && value.trim()) merged[key] = value.trim();
+    }
+    return merged;
+  } catch {
+    return fromStripe;
+  }
+};
+
+const resolveOrderItems = async (session) => {
+  const lineItems = await getStripe().checkout.sessions.listLineItems(session.id, {
+    expand: ['data.price.product'],
+  });
+
+  const items = [];
+
+  for (const lineItem of lineItems.data) {
+    const price = lineItem.price;
+    if (price?.product?.metadata?.kind === 'tax') continue;
+
+    const quantity = lineItem.quantity || 1;
+    const productId = price?.product?.metadata?.productId;
+    let product = null;
+
+    if (productId && mongoose.isValidObjectId(productId)) {
+      product = await Product.findById(productId).select('_id');
+    }
+
+    if (!product) {
+      const name = price?.product?.name || lineItem.description;
+      if (name) product = await Product.findOne({ name }).select('_id');
+    }
+
+    if (!product) {
+      throw new Error(`line item "${lineItem.description || lineItem.id}" does not map to a product`);
+    }
+
+    items.push({
+      product: product._id,
+      quantity,
+      price: Number((((lineItem.amount_total || 0) / 100) / quantity).toFixed(2)),
+    });
+  }
+
+  if (items.length === 0) {
+    throw new Error('session resolved to zero order items');
+  }
+
+  return items;
+};
+
+const createOrderFromSession = async (session) => {
+  const existingOrder = await Order.findOne({ stripeSessionId: session.id });
+  if (existingOrder) return existingOrder;
+
+  const metadata = session.metadata || {};
+  const userId = metadata.userId;
+
+  if (!userId || !mongoose.isValidObjectId(userId)) {
+    throw new Error('session metadata is missing a valid userId');
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new Error(`user ${userId} no longer exists`);
+  }
+
+  const items = await resolveOrderItems(session);
+
+  return Order.create({
+    user: user._id,
+    items,
+    shippingAddress: resolveShippingAddress(session, metadata),
+    paymentMethod: 'stripe',
+    itemsPrice: parseFloat(metadata.itemsPrice || '0'),
+    shippingPrice: parseFloat(metadata.shippingPrice || '0'),
+    taxPrice: parseFloat(metadata.taxPrice || '0'),
+    totalPrice: Number((session.amount_total / 100).toFixed(2)),
+    isPaid: true,
+    paidAt: new Date(),
+    status: 'confirmed',
+    stripeSessionId: session.id,
+  });
+};
+
 const handleWebhook = async (req, res) => {
   try {
     getStripe();
@@ -146,80 +270,11 @@ const handleWebhook = async (req, res) => {
     const session = event.data.object;
 
     try {
-      const metadata = session.metadata;
-      const userId = metadata.userId;
-      const shippingAddressRaw = metadata.shippingAddress;
-
-      const lineItems = await getStripe().checkout.sessions.listLineItems(session.id);
-
-      const items = lineItems.data.map((item) => ({
-        product: item.price?.product_metadata?.productId || null,
-        quantity: item.quantity,
-        price: item.amount_total / 100 / item.quantity,
-      }));
-
-      const itemsPrice = parseFloat(metadata.itemsPrice || '0');
-      const shippingPrice = parseFloat(metadata.shippingPrice || '0');
-      const taxPrice = parseFloat(metadata.taxPrice || '0');
-      const totalPrice = parseFloat((session.amount_total / 100).toFixed(2));
-
-      let shippingAddress = {};
-      if (shippingAddressRaw && shippingAddressRaw !== '{}') {
-        try {
-          shippingAddress = JSON.parse(shippingAddressRaw);
-        } catch {
-          shippingAddress = {
-            fullName: session.customer_details?.name || '',
-            phone: session.customer_details?.phone || '',
-            street: session.shipping_details?.address?.line1 || '',
-            city: session.shipping_details?.address?.city || '',
-            state: session.shipping_details?.address?.state || '',
-            zip: session.shipping_details?.address?.postal_code || '',
-            country: session.shipping_details?.address?.country || '',
-          };
-        }
-      } else if (session.shipping_details) {
-        shippingAddress = {
-          fullName: session.customer_details?.name || '',
-          phone: session.customer_details?.phone || '',
-          street: session.shipping_details.address?.line1 || '',
-          city: session.shipping_details.address?.city || '',
-          state: session.shipping_details.address?.state || '',
-          zip: session.shipping_details.address?.postal_code || '',
-          country: session.shipping_details.address?.country || '',
-        };
-      }
-
-      const User = require('../models/User');
-      const user = await User.findById(userId).populate('wishlist');
-      if (!user) {
-        return res.status(404).json({ success: false, message: 'User not found' });
-      }
-
-      const existingOrder = await Order.findOne({ stripeSessionId: session.id });
-      if (existingOrder) {
-        return res.json({ received: true, duplicate: true });
-      }
-
-      const order = await Order.create({
-        user: userId,
-        items,
-        shippingAddress,
-        paymentMethod: 'stripe',
-        itemsPrice,
-        shippingPrice,
-        taxPrice,
-        totalPrice,
-        isPaid: true,
-        paidAt: new Date(),
-        status: 'confirmed',
-        stripeSessionId: session.id,
-      });
-
-
-      console.log(`Order created: ${order._id} for user ${userId}`);
+      const order = await createOrderFromSession(session);
+      console.log(`[Stripe] Order ${order._id} (${order.invoiceNumber}) recorded for session ${session.id}`);
     } catch (error) {
-      console.error('Error processing checkout.session.completed:', error);
+      console.error(`[Stripe] Order creation failed for session ${session.id}:`, error.message);
+      return res.status(500).json({ success: false, message: 'Order creation failed' });
     }
   }
 
@@ -236,8 +291,18 @@ const getSessionStatus = async (req, res, next) => {
     const session = await getStripe().checkout.sessions.retrieve(sessionId);
 
     if (session.payment_status === 'paid') {
-      const order = await Order.findOne({ stripeSessionId: sessionId })
-        .populate('items.product', 'name slug images price');
+      const populate = { path: 'items.product', select: 'name slug images price' };
+      let order = await Order.findOne({ stripeSessionId: sessionId }).populate(populate);
+
+      if (!order && session.metadata?.userId === req.user._id.toString()) {
+        try {
+          const created = await createOrderFromSession(session);
+          order = await Order.findById(created._id).populate(populate);
+          console.log(`[Stripe] Recovered order ${order._id} (${order.invoiceNumber}) for paid session ${sessionId}`);
+        } catch (error) {
+          console.error(`[Stripe] Could not recover order for paid session ${sessionId}:`, error.message);
+        }
+      }
 
       if (order) {
         return res.json({

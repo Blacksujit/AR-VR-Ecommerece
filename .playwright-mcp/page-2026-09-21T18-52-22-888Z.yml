@@ -1,0 +1,310 @@
+- generic [active] [ref=e1]:
+  - navigation "Main navigation" [ref=e2]:
+    - generic [ref=e4]:
+      - link "NeoVerse NeoVerse." [ref=e5] [cursor=pointer]:
+        - /url: /
+        - img "NeoVerse" [ref=e6]
+        - generic [ref=e7]: NeoVerse.
+      - generic [ref=e8]:
+        - link "Home" [ref=e9] [cursor=pointer]:
+          - /url: /
+        - link "Products" [ref=e10] [cursor=pointer]:
+          - /url: /products
+        - link "Categories" [ref=e11] [cursor=pointer]:
+          - /url: /categories
+        - link "VR Showroom" [ref=e12] [cursor=pointer]:
+          - /url: /vr-showroom
+      - generic [ref=e13]:
+        - button "Toggle search" [ref=e14]
+        - link "Wishlist" [ref=e18] [cursor=pointer]:
+          - /url: /wishlist
+        - link "Shopping cart" [ref=e21] [cursor=pointer]:
+          - /url: /cart
+        - generic [ref=e25]:
+          - button "Create account" [ref=e26]
+          - button "Sign in" [ref=e27]
+  - main [ref=e28]:
+    - main [ref=e29]:
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - paragraph [ref=e33]: Product inspection, before checkout
+          - heading "Make the decision before the delivery." [level=1] [ref=e35]
+          - paragraph [ref=e36]: Compare useful details, inspect supported products in 3D, and reach checkout with fewer unanswered questions.
+          - generic [ref=e37]:
+            - link [ref=e38] [cursor=pointer]:
+              - /url: /products
+              - button "Explore products" [ref=e39]
+            - link [ref=e42] [cursor=pointer]:
+              - /url: /vr-showroom
+              - button "Visit the showroom" [ref=e43]
+          - generic [ref=e44]:
+            - generic [ref=e45]: Price and stock shown clearly
+            - generic [ref=e48]: 3D and AR tools where supported
+            - generic [ref=e51]: 15 products
+        - generic [ref=e53]:
+          - generic [ref=e54]:
+            - generic [ref=e55]: Product evidence stage
+            - generic [ref=e57]: Drag to inspect
+          - generic [ref=e60]:
+            - generic [ref=e62]:
+              - generic [ref=e63]:
+                - img "ARK-IT Studio" [ref=e64]
+                - generic [ref=e65]: Image inspection
+              - generic [ref=e66]:
+                - generic [ref=e67]:
+                  - heading "Verified 3D inspection is not available" [level=4] [ref=e69]
+                  - paragraph [ref=e70]: We only enable 3D and AR when this product has a verified model asset. Nothing here is a generic substitute for the real product.
+                - generic [ref=e71]:
+                  - generic [ref=e72]: Available inspection details
+                  - generic [ref=e79]:
+                    - generic [ref=e80]: Display4K per eye
+                    - generic [ref=e81]: Refresh120Hz
+                    - generic [ref=e82]: Field of view110°
+                    - generic [ref=e83]: IPD3-position
+            - generic [ref=e84]:
+              - generic [ref=e85]:
+                - paragraph [ref=e86]: Aria
+                - paragraph [ref=e87]: ARK-IT Studio
+              - paragraph [ref=e89]: $499.99
+            - generic [ref=e90]:
+              - generic [ref=e91]: 4.6 · 87 reviews
+              - generic [ref=e95]:
+                - generic [ref=e96]: AR available
+                - generic [ref=e97]: VR compatible
+      - generic [ref=e99]:
+        - generic [ref=e102]:
+          - heading "The interface adapts to the evidence available." [level=2] [ref=e103]
+          - paragraph [ref=e104]: A product with a verified 3D asset can offer deeper inspection. A product without one still gets a useful page with honest images, specifications, price, and availability.
+        - generic [ref=e105]:
+          - generic [ref=e108]:
+            - heading "Mobile inspection" [level=3] [ref=e111]
+            - paragraph [ref=e112]: Review the product from the device already in your hand.
+          - generic [ref=e115]:
+            - heading "Real product media" [level=3] [ref=e119]
+            - paragraph [ref=e120]: See the images and specifications attached to the catalog record.
+          - generic [ref=e123]:
+            - heading "Verified 3D assets" [level=3] [ref=e127]
+            - paragraph [ref=e128]: 3D controls appear only when a product has a real model asset.
+          - generic [ref=e131]:
+            - heading "Browser-first access" [level=3] [ref=e135]
+            - paragraph [ref=e136]: Browse the experience without requiring a separate app.
+          - generic [ref=e139]:
+            - heading "Desktop viewing" [level=3] [ref=e142]
+            - paragraph [ref=e143]: Inspect product details comfortably on a larger screen.
+      - generic [ref=e145]:
+        - generic [ref=e146]:
+          - generic [ref=e147]:
+            - paragraph [ref=e148]: A considered starting point
+            - heading "Objects worth a closer look" [level=2] [ref=e149]
+            - paragraph [ref=e150]: Curated products with the details, dimensions, and immersive tools to help you choose well.
+          - link "View All" [ref=e151] [cursor=pointer]:
+            - /url: /products
+        - generic [ref=e154]:
+          - generic [ref=e156]:
+            - link "View PixelRay Camera" [ref=e157] [cursor=pointer]:
+              - /url: /products/pixelray-camera
+              - img "PixelRay Camera" [ref=e158]
+            - generic [ref=e159]:
+              - paragraph [ref=e160]: Proxima
+              - link [ref=e161] [cursor=pointer]:
+                - /url: /products/pixelray-camera
+                - heading "PixelRay Camera" [level=3] [ref=e162]
+              - generic [ref=e163]: "4.8"
+              - generic [ref=e167]: $1,299.00
+              - button "Add to cart" [ref=e169]
+          - generic [ref=e174]:
+            - link "View ARK-IT Studio" [ref=e175] [cursor=pointer]:
+              - /url: /products/arkit-studio
+              - generic [ref=e176]: 3D
+              - img "ARK-IT Studio" [ref=e177]
+            - generic [ref=e178]:
+              - paragraph [ref=e179]: Aria
+              - link [ref=e180] [cursor=pointer]:
+                - /url: /products/arkit-studio
+                - heading "ARK-IT Studio" [level=3] [ref=e181]
+              - generic [ref=e182]: "4.6"
+              - generic [ref=e186]: $499.99
+              - button "Add to cart" [ref=e188]
+          - generic [ref=e193]:
+            - link "View SonicWave Buds" [ref=e194] [cursor=pointer]:
+              - /url: /products/sonicwave-earbuds
+              - generic [ref=e195]: "-15%"
+              - img "SonicWave Buds" [ref=e196]
+            - generic [ref=e197]:
+              - paragraph [ref=e198]: Aria
+              - link [ref=e199] [cursor=pointer]:
+                - /url: /products/sonicwave-earbuds
+                - heading "SonicWave Buds" [level=3] [ref=e200]
+              - generic [ref=e201]: "4.5"
+              - generic [ref=e205]:
+                - generic [ref=e206]: $212.49
+                - generic [ref=e207]: $249.99
+              - button "Add to cart" [ref=e208]
+      - generic [ref=e213]:
+        - generic [ref=e216]:
+          - paragraph [ref=e217]: Start with what matters
+          - heading "Find your next object" [level=2] [ref=e218]
+          - paragraph [ref=e219]: Browse by category, then inspect the products in the space where they will live.
+        - generic [ref=e220]:
+          - link [ref=e223] [cursor=pointer]:
+            - /url: /products?category=ar-glasses
+            - generic [ref=e224]:
+              - img "AR Glasses" [ref=e225]
+              - generic [ref=e226]:
+                - heading "AR Glasses" [level=3] [ref=e227]
+                - paragraph [ref=e228]: 2 Products
+          - link [ref=e231] [cursor=pointer]:
+            - /url: /products?category=accessories
+            - generic [ref=e232]:
+              - img "Accessories" [ref=e233]
+              - generic [ref=e234]:
+                - heading "Accessories" [level=3] [ref=e235]
+                - paragraph [ref=e236]: 3 Products
+          - link [ref=e239] [cursor=pointer]:
+            - /url: /products?category=cameras
+            - generic [ref=e240]:
+              - img "Capture Devices" [ref=e241]
+              - generic [ref=e242]:
+                - heading "Capture Devices" [level=3] [ref=e243]
+                - paragraph [ref=e244]: 1 Products
+          - link [ref=e247] [cursor=pointer]:
+            - /url: /products?category=controllers
+            - generic [ref=e248]:
+              - img "Controllers & Haptics" [ref=e249]
+              - generic [ref=e250]:
+                - heading "Controllers & Haptics" [level=3] [ref=e251]
+                - paragraph [ref=e252]: 2 Products
+          - link [ref=e255] [cursor=pointer]:
+            - /url: /products?category=development-kits
+            - generic [ref=e256]:
+              - img "Development Kits" [ref=e257]
+              - generic [ref=e258]:
+                - heading "Development Kits" [level=3] [ref=e259]
+                - paragraph [ref=e260]: 2 Products
+          - link [ref=e263] [cursor=pointer]:
+            - /url: /products?category=audio
+            - generic [ref=e264]:
+              - img "Spatial Audio" [ref=e265]
+              - generic [ref=e266]:
+                - heading "Spatial Audio" [level=3] [ref=e267]
+                - paragraph [ref=e268]: 1 Products
+          - link [ref=e271] [cursor=pointer]:
+            - /url: /products?category=vr-headsets
+            - generic [ref=e272]:
+              - img "VR Headsets" [ref=e273]
+              - generic [ref=e274]:
+                - heading "VR Headsets" [level=3] [ref=e275]
+                - paragraph [ref=e276]: 3 Products
+          - link [ref=e279] [cursor=pointer]:
+            - /url: /products?category=wearables
+            - generic [ref=e280]:
+              - img "Wearables" [ref=e281]
+              - generic [ref=e282]:
+                - heading "Wearables" [level=3] [ref=e283]
+                - paragraph [ref=e284]: 1 Products
+      - generic [ref=e286]:
+        - generic [ref=e289]:
+          - heading "Confidence, proved before you buy." [level=2] [ref=e290]
+          - paragraph [ref=e291]: These are the guarantees the interface keeps, not opinions about it.
+        - generic [ref=e292]:
+          - generic [ref=e295]:
+            - generic [ref=e296]: Objects
+            - paragraph [ref=e301]: "15"
+          - generic [ref=e304]:
+            - generic [ref=e305]: Categories
+            - paragraph [ref=e308]: "8"
+          - generic [ref=e311]:
+            - generic [ref=e312]: Pricing
+            - paragraph [ref=e316]: Server-verified
+          - generic [ref=e319]:
+            - generic [ref=e320]: Inspection
+            - paragraph [ref=e327]: 3D & AR where supported
+          - generic [ref=e330]:
+            - generic [ref=e331]: Checkout
+            - paragraph [ref=e334]: Stock checked live
+        - generic [ref=e337]:
+          - link [ref=e338] [cursor=pointer]:
+            - /url: /products
+            - button "Browse 15 objects" [ref=e339]
+          - generic [ref=e340]: Prices, stock, and inspection tools all come from the server at checkout.
+      - generic [ref=e342]:
+        - generic [ref=e345]:
+          - heading "A clearer path to a considered purchase." [level=2] [ref=e346]
+          - paragraph [ref=e347]: NeoVerse keeps discovery, inspection, and checkout connected so the important details do not disappear between tabs.
+        - generic [ref=e348]:
+          - article [ref=e351]:
+            - generic [ref=e352]:
+              - generic [ref=e353]: Find
+              - generic [ref=e357]: "01"
+            - heading "Start with the question you need answered." [level=3] [ref=e358]
+            - paragraph [ref=e359]: Search and filter the catalog by the details that affect your decision, including category, price, rating, and availability.
+          - article [ref=e362]:
+            - generic [ref=e363]:
+              - generic [ref=e364]: Inspect
+              - generic [ref=e371]: "02"
+            - heading "Look closer when the product supports it." [level=3] [ref=e372]
+            - paragraph [ref=e373]: Review the real images and specifications. Verified 3D and AR controls appear only when the product has the required assets.
+          - article [ref=e376]:
+            - generic [ref=e377]:
+              - generic [ref=e378]: Confirm
+              - generic [ref=e382]: "03"
+            - heading "Check the transaction before you commit." [level=3] [ref=e383]
+            - paragraph [ref=e384]: The commerce API recalculates the quote and checks current inventory before payment begins.
+        - link "Browse the catalog" [ref=e385] [cursor=pointer]:
+          - /url: /products
+      - generic [ref=e395]:
+        - heading "New objects, useful updates." [level=2] [ref=e400]
+        - paragraph [ref=e401]: Get occasional notes about new products, spatial tools, and practical buying guides.
+        - generic [ref=e403]:
+          - textbox "Enter your email" [ref=e407]
+          - button "Subscribe" [ref=e408]
+        - generic [ref=e411]: No spam. Unsubscribe anytime.
+  - contentinfo [ref=e415]:
+    - generic [ref=e417]:
+      - generic [ref=e418]:
+        - link "NeoVerse." [ref=e419] [cursor=pointer]:
+          - /url: /
+        - paragraph [ref=e420]: "A more considered way to shop: inspect the object, place it in your space, and decide with better information."
+      - generic [ref=e421]:
+        - heading "Explore" [level=2] [ref=e422]
+        - list [ref=e423]:
+          - listitem [ref=e424]:
+            - link "Home" [ref=e425] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=e426]:
+            - link "Products" [ref=e427] [cursor=pointer]:
+              - /url: /products
+          - listitem [ref=e428]:
+            - link "VR Showroom" [ref=e429] [cursor=pointer]:
+              - /url: /vr-showroom
+          - listitem [ref=e430]:
+            - link "About" [ref=e431] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=e432]:
+            - link "Contact" [ref=e433] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=e434]:
+        - heading "Support" [level=2] [ref=e435]
+        - list [ref=e436]:
+          - listitem [ref=e437]:
+            - link "FAQ" [ref=e438] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=e439]:
+            - link "Shipping" [ref=e440] [cursor=pointer]:
+              - /url: /shipping
+          - listitem [ref=e441]:
+            - link "Returns" [ref=e442] [cursor=pointer]:
+              - /url: /returns
+          - listitem [ref=e443]:
+            - link "Privacy" [ref=e444] [cursor=pointer]:
+              - /url: /privacy
+      - generic [ref=e445]:
+        - heading "A better way to decide" [level=2] [ref=e446]
+        - paragraph [ref=e447]: Browse the catalog and use 3D or AR when you need more evidence before buying.
+        - link "Explore the catalog" [ref=e448] [cursor=pointer]:
+          - /url: /products
+    - generic [ref=e450]:
+      - paragraph [ref=e451]: © 2026 NeoVerse Store. All rights reserved.
+      - paragraph [ref=e452]: Designed for confidence before checkout.
+  - button "Open AI Shopping Assistant" [ref=e453]
+  - button "Open Next.js Dev Tools" [ref=e461] [cursor=pointer]

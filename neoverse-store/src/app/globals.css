@@ -161,3 +161,13 @@ body {
   .text-balance { text-wrap: balance; }
   .tabular-nums { font-variant-numeric: tabular-nums; }
 }
+
+@media print {
+  body { background: #fff; }
+  aside,
+  nav { display: none !important; }
+  .invoice-sheet {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}

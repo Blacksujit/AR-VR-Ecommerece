@@ -201,3 +201,6 @@ credentials/
 *.cookie
 *.jwt
 
+tokens-limits
+
+.playwright-mcp

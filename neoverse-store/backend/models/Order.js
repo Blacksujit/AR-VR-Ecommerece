@@ -40,6 +40,11 @@ const orderSchema = mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    invoiceNumber: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
     items: [orderItemSchema],
     shippingAddress: shippingAddressSchema,
     paymentMethod: {
@@ -82,7 +87,8 @@ const orderSchema = mongoose.Schema(
     },
     stripeSessionId: {
       type: String,
-      index: true,
+      unique: true,
+      sparse: true,
     },
     status: {
       type: String,
@@ -92,5 +98,13 @@ const orderSchema = mongoose.Schema(
   },
   { timestamps: true }
 );
+
+orderSchema.pre('validate', function assignInvoiceNumber(next) {
+  if (!this.invoiceNumber) {
+    const issued = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    this.invoiceNumber = `INV-${issued}-${this._id.toString().slice(-6).toUpperCase()}`;
+  }
+  next();
+});
 
 module.exports = mongoose.model('Order', orderSchema);

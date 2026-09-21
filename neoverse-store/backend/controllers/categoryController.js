@@ -6,7 +6,7 @@ const getCategories = async (req, res, next) => {
     const categories = await Category.find().sort('name').lean();
     const withCounts = await Promise.all(
       categories.map(async (cat) => {
-        const count = await Product.countDocuments({ category: cat.name });
+        const count = await Product.countDocuments({ category: cat.slug });
         return { ...cat, productCount: count };
       })
     );

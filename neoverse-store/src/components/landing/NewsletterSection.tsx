@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, ArrowRight, Sparkles, Check } from 'lucide-react'
+import { Mail, ArrowRight, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
+import toast from 'react-hot-toast'
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('')
@@ -23,9 +24,12 @@ export function NewsletterSection() {
       if (res.ok) {
         setSubscribed(true)
         setEmail('')
+      } else {
+        const body = await res.json().catch(() => ({}))
+        toast.error(body.message || 'Could not subscribe. Please try again.')
       }
     } catch {
-      // Silently fail — don't block the user
+      toast.error('Could not subscribe. Please try again.')
     }
   }
 
@@ -96,7 +100,7 @@ export function NewsletterSection() {
                   </div>
 
                   <div className="mt-6 flex items-center justify-center gap-2 text-sm text-muted">
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Check className="w-4 h-4 text-success" />
                     <span>No spam. Unsubscribe anytime.</span>
                   </div>
                 </motion.div>

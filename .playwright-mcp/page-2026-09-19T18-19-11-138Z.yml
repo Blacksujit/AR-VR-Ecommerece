@@ -1,0 +1,106 @@
+- generic [active] [ref=e1]:
+  - navigation "Main navigation" [ref=e2]:
+    - generic [ref=e4]:
+      - link "NeoVerse." [ref=e5] [cursor=pointer]:
+        - /url: /
+      - generic [ref=e7]:
+        - link "Home" [ref=e8] [cursor=pointer]:
+          - /url: /
+        - link "Products" [ref=e9] [cursor=pointer]:
+          - /url: /products
+        - link "Categories" [ref=e10] [cursor=pointer]:
+          - /url: /categories
+        - link "VR Showroom" [ref=e11] [cursor=pointer]:
+          - /url: /vr-showroom
+        - link "Contact" [ref=e12] [cursor=pointer]:
+          - /url: /contact
+        - link "Docs" [ref=e13] [cursor=pointer]:
+          - /url: /docs
+      - generic [ref=e14]:
+        - button "Toggle search" [ref=e15]
+        - link "Wishlist" [ref=e19] [cursor=pointer]:
+          - /url: /wishlist
+        - link "Shopping cart" [ref=e22] [cursor=pointer]:
+          - /url: /cart
+        - generic [ref=e26]:
+          - button "Create account" [ref=e27]
+          - button "Sign in" [ref=e28]
+  - main [ref=e29]:
+    - generic [ref=e31]:
+      - generic [ref=e32]:
+        - paragraph [ref=e33]: Spatial inspection
+        - heading "Walk around the collection" [level=1] [ref=e34]
+        - paragraph [ref=e35]: Move through the showroom to compare objects at a human scale. No headset required.
+      - generic [ref=e37]:
+        - generic [ref=e38]:
+          - paragraph [ref=e39]: Keep inspecting
+          - heading "More objects from the collection" [level=2] [ref=e40]
+          - paragraph [ref=e41]: Compare another object without leaving the showroom.
+        - region [ref=e42]:
+          - generic [ref=e43]:
+            - generic [ref=e44]:
+              - heading [level=2]
+              - paragraph [ref=e45]: Based on your selection
+            - link "View All" [ref=e46] [cursor=pointer]:
+              - /url: /products
+          - paragraph [ref=e53]: No recommendations available yet
+  - contentinfo [ref=e54]:
+    - generic [ref=e56]:
+      - generic [ref=e57]:
+        - link "NeoVerse." [ref=e58] [cursor=pointer]:
+          - /url: /
+        - paragraph [ref=e59]: "A more considered way to shop: inspect the object, place it in your space, and decide with better information."
+        - generic [ref=e60]:
+          - link "GitHub" [ref=e61] [cursor=pointer]:
+            - /url: https://github.com
+          - link "Twitter" [ref=e66] [cursor=pointer]:
+            - /url: https://twitter.com
+          - link "Instagram" [ref=e69] [cursor=pointer]:
+            - /url: https://instagram.com
+          - link "YouTube" [ref=e73] [cursor=pointer]:
+            - /url: https://youtube.com
+      - generic [ref=e76]:
+        - heading "Explore" [level=2] [ref=e77]
+        - list [ref=e78]:
+          - listitem [ref=e79]:
+            - link "Home" [ref=e80] [cursor=pointer]:
+              - /url: /
+          - listitem [ref=e81]:
+            - link "Products" [ref=e82] [cursor=pointer]:
+              - /url: /products
+          - listitem [ref=e83]:
+            - link "VR Showroom" [ref=e84] [cursor=pointer]:
+              - /url: /vr-showroom
+          - listitem [ref=e85]:
+            - link "About" [ref=e86] [cursor=pointer]:
+              - /url: /about
+          - listitem [ref=e87]:
+            - link "Contact" [ref=e88] [cursor=pointer]:
+              - /url: /contact
+      - generic [ref=e89]:
+        - heading "Support" [level=2] [ref=e90]
+        - list [ref=e91]:
+          - listitem [ref=e92]:
+            - link "FAQ" [ref=e93] [cursor=pointer]:
+              - /url: /faq
+          - listitem [ref=e94]:
+            - link "Shipping" [ref=e95] [cursor=pointer]:
+              - /url: /shipping
+          - listitem [ref=e96]:
+            - link "Returns" [ref=e97] [cursor=pointer]:
+              - /url: /returns
+          - listitem [ref=e98]:
+            - link "Size Guide" [ref=e99] [cursor=pointer]:
+              - /url: /size-guide
+          - listitem [ref=e100]:
+            - link "Privacy" [ref=e101] [cursor=pointer]:
+              - /url: /privacy
+      - generic [ref=e102]:
+        - heading "A better way to decide" [level=2] [ref=e103]
+        - paragraph [ref=e104]: Browse the catalog and use 3D or AR when you need more evidence before buying.
+        - link "Explore the catalog" [ref=e105] [cursor=pointer]:
+          - /url: /products
+    - generic [ref=e107]:
+      - paragraph [ref=e108]: © 2026 NeoVerse Store. All rights reserved.
+      - paragraph [ref=e109]: Designed for confidence before checkout.
+  - button "Open AI Shopping Assistant" [ref=e110]

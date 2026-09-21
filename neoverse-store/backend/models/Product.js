@@ -48,8 +48,8 @@ const productSchema = mongoose.Schema(
     modelUrl: {
       type: String,
       validate: {
-        validator: (value) => !value || /^https:\/\//i.test(value),
-        message: '3D model URL must use HTTPS',
+        validator: (value) => !value || /^(https:\/\/.+\.(glb|gltf)(?:[?#].*)?|\/models\/.+\.(glb|gltf))$/i.test(value),
+        message: '3D model URL must be an HTTPS GLB asset or a /models/ storefront asset',
       },
     },
     modelUsdzUrl: {

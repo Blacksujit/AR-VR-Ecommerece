@@ -3,6 +3,9 @@ const { AppError } = require('../middleware/errorHandler');
 const { GoogleGenAI } = require('@google/genai');
 const { answerShoppingQuestion, getClient: getClaudeClient } = require('../services/claudeShoppingService');
 
+const MODEL_URL_PATTERN = /^(https:\/\/.+|\/models\/.+)\.(glb|gltf)(?:[?#].*)?$/i;
+const hasVerifiedModel = (product) => Boolean(product.modelUrl && MODEL_URL_PATTERN.test(product.modelUrl));
+
 const getGeminiClient = () => {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   return apiKey ? new GoogleGenAI({ apiKey }) : null;
@@ -268,9 +271,9 @@ RULES:
             rating: p.rating,
             category: p.category,
             capabilities: {
-              model3d: Boolean(p.modelUrl && /^https:\/\//i.test(p.modelUrl) && /\.(glb|gltf)(?:[?#].*)?$/i.test(p.modelUrl)),
-              ar: Boolean(p.modelUrl && p.isARSupported),
-              vr: Boolean(p.modelUrl && p.isVRSupported),
+              model3d: hasVerifiedModel(p),
+              ar: hasVerifiedModel(p) && Boolean(p.isARSupported),
+              vr: hasVerifiedModel(p) && Boolean(p.isVRSupported),
             },
           },
         })),
@@ -289,9 +292,9 @@ RULES:
           category: p.category,
           brand: p.brand,
           capabilities: {
-            model3d: Boolean(p.modelUrl && /^https:\/\//i.test(p.modelUrl) && /\.(glb|gltf)(?:[?#].*)?$/i.test(p.modelUrl)),
-            ar: Boolean(p.modelUrl && p.isARSupported),
-            vr: Boolean(p.modelUrl && p.isVRSupported),
+            model3d: hasVerifiedModel(p),
+            ar: hasVerifiedModel(p) && Boolean(p.isARSupported),
+            vr: hasVerifiedModel(p) && Boolean(p.isVRSupported),
           },
           specifications: (p.specifications || []).slice(0, 6),
           recommended: recommendationIdSet.has(p._id.toString()),

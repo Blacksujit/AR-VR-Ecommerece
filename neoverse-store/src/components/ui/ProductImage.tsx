@@ -45,6 +45,7 @@ export function ProductImage({
         )}
         style={aspectRatio ? { aspectRatio } : undefined}
         aria-label={alt}
+        role="img"
       >
         <span className="text-xs font-medium uppercase tracking-[0.12em] select-none">
           Product image unavailable
@@ -69,16 +70,8 @@ export function ProductImage({
   }
 
   if (fill) {
-    return (
-      <>
-        <Image {...imgProps} fill />
-      </>
-    )
+    return <Image {...imgProps} fill alt={alt} />
   }
 
-  return (
-    <>
-      <Image {...imgProps} width={width} height={height} />
-    </>
-  )
+  return <Image {...imgProps} width={width} height={height} alt={alt} />
 }

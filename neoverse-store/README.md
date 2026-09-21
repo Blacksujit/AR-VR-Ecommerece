@@ -9,8 +9,8 @@ The project is organized as a modular monolith split into two deployable applica
 
 Production URLs:
 
-- Web: [https://neoverse.sujit.top/](https://neoverse.sujit.top/)
-- Vercel deployment origin: [https://neoverse-store.vercel.app](https://neoverse-store.vercel.app)
+- Web: [https://neoverse.sujit.top/](Live)
+<!-- - Vercel deployment origin: [https://neoverse-store.vercel.app](https://neoverse-store.vercel.app) -->
 - API health endpoint: configure the deployed API URL and check `/api/health`
 
 ## Project status
@@ -110,6 +110,12 @@ cd backend
 npm install
 cd ..
 ```
+
+The web scripts use Next.js Webpack mode by default because the current
+Next.js/Turbopack combination can terminate its CSS worker while processing
+Tailwind and Fumadocs imports on Windows. Use `npm run dev:turbo` only when
+testing Turbopack behavior; it is not the supported local development path
+until that upstream worker failure is resolved.
 
 ### Web environment
 

@@ -74,20 +74,50 @@ const uploadLimiter = rateLimit({
   message: { success: false, message: 'Upload limit reached. Try again later.' },
 });
 
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
-}));
+// Security headers
+if (process.env.NODE_ENV === 'production') {
+  app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    hsts: {
+      maxAge: 31536000,
+      includeSubDomains: true,
+      preload: true,
+    },
+    noSniff: true,
+    xssFilter: true,
+  }));
+} else {
+  app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  }));
+}
 
 const allowedOrigins = [
   'http://localhost:3000',
   'https://neoverse-store.vercel.app',
   'https://neoverse.sujit.top',
-  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
 ]
+
+// Add production frontend URL if configured
+if (process.env.FRONTEND_URL) {
+  allowedOrigins.push(process.env.FRONTEND_URL)
+}
+
+// Fail closed if no frontend URL is configured in production
+if (process.env.NODE_ENV === 'production' && !process.env.FRONTEND_URL) {
+  console.error('FRONTEND_URL must be set in production environment');
+  process.exit(1);
+}
+
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin || allowedOrigins.includes(origin)) return cb(null, true)
-    cb(new Error('Origin is not allowed by CORS'))
+    // Allow requests with no origin (mobile apps, server-to-server)
+    if (!origin) return cb(null, true);
+
+    if (allowedOrigins.includes(origin)) return cb(null, true);
+
+    // Block unknown origins
+    cb(new Error('Origin is not allowed by CORS'));
   },
   credentials: true,
 }));

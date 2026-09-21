@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { api, type ApiResponse } from '@/lib/api'
 import type { Address } from '@/types'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MapPin, Plus, Pencil, Trash2, Check, Loader2, X } from 'lucide-react'
+import { MapPin, Plus, Pencil, Trash2, Check, Loader2 } from 'lucide-react'
 
 const emptyAddress = { fullName: '', phone: '', street: '', city: '', state: '', zip: '', country: '', isDefault: false }
 

@@ -11,7 +11,7 @@ const capabilities = [
   { icon: Monitor, name: 'Desktop viewing', description: 'Inspect product details comfortably on a larger screen.' },
 ]
 
-export function TrustedBrands() {
+export function CapabilitiesSection() {
   return (
     <section className="border-b border-line py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">

@@ -1,5 +1,6 @@
 'use client'
 
+import '@google/model-viewer'
 import { useState, useEffect } from 'react'
 import { Loader2, X, Smartphone } from 'lucide-react'
 

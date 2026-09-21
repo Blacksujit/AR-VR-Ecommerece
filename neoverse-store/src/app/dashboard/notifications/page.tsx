@@ -5,7 +5,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/components/auth/AuthContext'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { api, type ApiResponse } from '@/lib/api'
 import type { Notification } from '@/types'
 import { motion } from 'framer-motion'
@@ -54,7 +53,9 @@ export default function NotificationsPage() {
   }
 
   const rawNotifs = notifsRes?.data
-  const notifList: Notification[] = Array.isArray(rawNotifs) ? rawNotifs : (rawNotifs as any)?.notifications ?? []
+  const notifList: Notification[] = Array.isArray(rawNotifs)
+    ? rawNotifs
+    : (rawNotifs as { notifications?: Notification[] } | undefined)?.notifications ?? []
   const allNotifs = notifList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
   const filtered = typeFilter === 'all' ? allNotifs : allNotifs.filter((n) => n.type === typeFilter)

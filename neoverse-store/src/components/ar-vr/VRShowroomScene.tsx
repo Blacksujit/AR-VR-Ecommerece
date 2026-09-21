@@ -1,17 +1,30 @@
 'use client'
 import { Suspense, useState, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, Environment, ContactShadows, Float, Text, Center, Html } from '@react-three/drei'
+import { OrbitControls, Environment, ContactShadows, Float, Text, Center, Html, useEnvironment } from '@react-three/drei'
+import { setConsoleFunction } from 'three'
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { PRODUCT_API_BASE } from '@/lib/constants'
+import { api, type ApiResponse } from '@/lib/api'
 import type { ProductItem } from '@/lib/product-types'
 import type { Product } from '@/types'
 import { useCartStore } from '@/store/cart-store'
 import { cn, formatPrice } from '@/lib/utils'
 import { Music, ShoppingCart, Eye, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Mesh, Group, type MeshStandardMaterial } from 'three'
+import { Mesh } from 'three'
+
+// three.js r185 deprecated THREE.Clock (used internally by @react-three/fiber).
+// Intercept three.js warnings so this library-level deprecation doesn't pollute the console.
+setConsoleFunction((type, message, ...params) => {
+  if (type === 'warn' && typeof message === 'string' && message.includes('Clock: This module has been deprecated')) return
+  if (type === 'error') console.error(message, ...params)
+  else if (type === 'warn') console.warn(message, ...params)
+  else console.log(message, ...params)
+})
+
+// Preload the HDR environment map so useLoader doesn't suspend during render
+useEnvironment.preload({ files: '/hdri/dikhololo_night_1k.hdr' })
 
 const TAG_COLORS: Record<string, string> = {
   'beauty': '#f472b6',
@@ -133,9 +146,13 @@ function ShowroomLights() {
 }
 
 function ShowroomContent() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['products', 'vr'],
-    queryFn: () => fetch(`${PRODUCT_API_BASE}/products?limit=10`).then(r => r.json()),
+    queryFn: async (): Promise<ApiResponse<ProductItem[]>> => {
+      const response = await api.get<ApiResponse<ProductItem[]>>('/products?limit=10')
+      return response
+    },
+    retry: 2,
   })
 
   if (isLoading) {
@@ -149,8 +166,38 @@ function ShowroomContent() {
     )
   }
 
-  const res = (data as { success?: boolean; data?: ProductItem[] } | undefined)
-  const products = (res?.data || []).slice(0, 8)
+  if (isError) {
+    return (
+      <Html center>
+        <div className="flex max-w-xs flex-col items-center gap-2 text-center">
+          <span className="text-sm font-medium text-white">Showroom unavailable</span>
+          <span className="text-xs leading-5 text-gray-400">
+            We could not load the collection. Check your connection and try again.
+          </span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
+          >
+            Try again
+          </button>
+        </div>
+      </Html>
+    )
+  }
+
+  const products = (data?.data || []).slice(0, 8)
+  if (products.length === 0) {
+    return (
+      <Html center>
+        <div className="flex max-w-xs flex-col items-center gap-2 text-center">
+          <span className="text-sm font-medium text-white">No objects to inspect yet</span>
+          <span className="text-xs leading-5 text-gray-400">The showroom will populate as products become available.</span>
+        </div>
+      </Html>
+    )
+  }
+
   const positions: [number, number, number][] = [
     [-3, 1, 0], [0, 1, 0], [3, 1, 0],
     [-1.5, 1, 2.5], [1.5, 1, 2.5],
@@ -165,7 +212,7 @@ function ShowroomContent() {
       {products.map((product, i) => (
         <ShowroomProduct key={product._id} product={product} position={positions[i] || [0, 1, 0]} />
       ))}
-      <Environment preset="night" />
+      <Environment files="/hdri/dikhololo_night_1k.hdr" />
     </group>
   )
 }
@@ -174,7 +221,10 @@ export function VRShowroomScene() {
   const [musicOn, setMusicOn] = useState(false)
 
   return (
-    <div className="relative w-full h-[600px] rounded-2xl overflow-hidden">
+    <div
+      className="relative h-[600px] w-full overflow-hidden rounded-2xl"
+      aria-label="Interactive VR showroom. Drag to explore and scroll to zoom."
+    >
       <Canvas shadows camera={{ position: [0, 3, 6], fov: 50 }}>
         <Suspense fallback={null}>
           <ShowroomContent />

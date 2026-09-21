@@ -107,8 +107,8 @@ const createOrder = async (req, res, next) => {
       orderItems.push({ product: product._id, quantity, price });
     }
 
-    const shippingPrice = itemsPrice >= 100 ? 0 : 10;
-    const taxPrice = Number((itemsPrice * 0.08).toFixed(2));
+    const shippingPrice = itemsPrice >= SHIPPING_THRESHOLD ? 0 : SHIPPING_PRICE;
+    const taxPrice = Number((itemsPrice * TAX_RATE).toFixed(2));
     const totalPrice = Number((itemsPrice + shippingPrice + taxPrice).toFixed(2));
 
     let order;
@@ -164,10 +164,9 @@ const getUserOrders = async (req, res, next) => {
 
 const getOrderById = async (req, res, next) => {
   try {
-    const order = await Order.findById(req.params.id).populate(
-      'user',
-      'name email'
-    );
+    const order = await Order.findById(req.params.id)
+      .populate('user', 'name email')
+      .populate('items.product', 'name slug images price');
 
     if (!order) {
       return next(new AppError('Order not found', 404));

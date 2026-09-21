@@ -2,19 +2,20 @@
 
 import { useRef } from 'react'
 import Link from 'next/link'
-import dynamic from 'next/dynamic'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowRight, Check, Rotate3D } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-
-const Hero3DModel = dynamic(
-  () => import('@/components/landing/Hero3DModel').then((m) => ({ default: m.Hero3DModel })),
-  { ssr: false }
-)
+import { HeroProductStage } from '@/components/landing/HeroProductStage'
+import type { ProductItem } from '@/lib/product-types'
 
 const easeOut: [number, number, number, number] = [0.25, 0.1, 0.25, 1]
 
-export function HeroSection() {
+interface HeroSectionProps {
+  heroProduct: ProductItem | null
+  productCount: number
+}
+
+export function HeroSection({ heroProduct, productCount }: HeroSectionProps) {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], [0, 120])
@@ -22,10 +23,9 @@ export function HeroSection() {
 
   return (
     <section ref={ref} className="relative overflow-hidden border-b border-line">
-
       <div className="relative mx-auto grid min-h-[calc(100dvh-4rem)] max-w-7xl items-center gap-12 px-6 py-16 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:px-10 lg:py-20">
         <motion.div style={{ y, opacity }} className="max-w-2xl">
-        <motion.p
+          <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: easeOut }}
@@ -56,14 +56,14 @@ export function HeroSection() {
             transition={{ duration: 0.65, delay: 0.24, ease: easeOut }}
             className="mt-9 flex flex-col gap-3 sm:flex-row"
           >
-            <Link href="/products">
-              <Button size="xl" className="w-full sm:w-auto">
+            <Link href="/products" className="w-full sm:w-auto">
+              <Button size="xl">
                 Explore products
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/vr-showroom">
-              <Button variant="secondary" size="xl" className="w-full sm:w-auto">
+            <Link href="/vr-showroom" className="w-full sm:w-auto">
+              <Button variant="secondary" size="xl">
                 Visit the showroom
               </Button>
             </Link>
@@ -74,8 +74,15 @@ export function HeroSection() {
             transition={{ duration: 0.65, delay: 0.4, ease: easeOut }}
             className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted"
           >
-            <span className="flex items-center gap-2"><Check className="h-4 w-4 text-accent" /> Price and stock shown clearly</span>
-            <span className="flex items-center gap-2"><Rotate3D className="h-4 w-4 text-electric" /> 3D tools where supported</span>
+            <span className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-accent" /> Price and stock shown clearly
+            </span>
+            <span className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-electric" /> 3D and AR tools where supported
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="tabular-nums text-white/60">{productCount} products</span>
+            </span>
           </motion.div>
         </motion.div>
 
@@ -86,15 +93,21 @@ export function HeroSection() {
           className="relative mx-auto w-full max-w-155"
         >
           <div className="mb-3 flex items-center justify-between px-1 text-xs text-muted">
-            <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-accent" /> Interactive product stage</span>
-            <span className="flex items-center gap-1"><Rotate3D className="h-3.5 w-3.5" /> Drag to inspect</span>
+            <span className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-accent" />
+              Product evidence stage
+            </span>
+            {heroProduct?.modelUrl ? (
+              <span className="flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-electric" />
+                Drag to inspect
+              </span>
+            ) : (
+              <span>Image inspection</span>
+            )}
           </div>
           <div className="rounded-media border border-line bg-panel p-2 shadow-elevated sm:p-3">
-            <Hero3DModel />
-          </div>
-          <div className="mt-3 flex items-center justify-between px-1 text-xs text-muted">
-            <span>Product evidence stage</span>
-            <span>Drag, zoom, reset</span>
+            <HeroProductStage product={heroProduct} />
           </div>
         </motion.div>
       </div>

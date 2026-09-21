@@ -125,7 +125,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   } : null
   const reviews = reviewsData?.data ?? []
 
-  const handleShare = useCallback(async () => {
+  const handleShare = async () => {
     const url = window.location.href
     if (navigator.share) {
       try { await navigator.share({ title: product?.name, url }) } catch { /* user cancelled */ }
@@ -133,7 +133,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
       await navigator.clipboard.writeText(url)
       toast.success('Link copied to clipboard')
     }
-  }, [product?.name])
+  }
 
   if (isLoading) {
     return (

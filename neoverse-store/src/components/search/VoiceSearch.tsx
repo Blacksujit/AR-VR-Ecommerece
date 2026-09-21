@@ -1,15 +1,14 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Mic, MicOff, Loader2 } from 'lucide-react'
+import { Mic, MicOff } from 'lucide-react'
 
 interface VoiceSearchProps {
   onResult: (transcript: string) => void
 }
 
-export default function VoiceSearch({ onResult }: VoiceSearchProps) {
+export function VoiceSearch({ onResult }: VoiceSearchProps) {
   const [isListening, setIsListening] = useState(false)
-  const [transcript, setTranscript] = useState('')
   const [supported, setSupported] = useState(true)
   const recognitionRef = useRef<SpeechRecognition | null>(null)
 
@@ -29,7 +28,6 @@ export default function VoiceSearch({ onResult }: VoiceSearchProps) {
     recognition.onresult = (event: SpeechRecognitionEvent) => {
       const current = event.results[event.results.length - 1]
       const text = current[0].transcript
-      setTranscript(text)
 
       if (current.isFinal) {
         onResult(text)
@@ -39,7 +37,6 @@ export default function VoiceSearch({ onResult }: VoiceSearchProps) {
 
     recognition.onerror = () => {
       setIsListening(false)
-      setTranscript('')
     }
 
     recognition.onend = () => {
@@ -56,7 +53,6 @@ export default function VoiceSearch({ onResult }: VoiceSearchProps) {
       recognitionRef.current.stop()
       setIsListening(false)
     } else {
-      setTranscript('')
       try {
         recognitionRef.current.start()
         setIsListening(true)
@@ -71,24 +67,22 @@ export default function VoiceSearch({ onResult }: VoiceSearchProps) {
   return (
     <button
       onClick={toggleListening}
-      className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-all ${
-        isListening
-          ? 'bg-red-500 text-white shadow-lg shadow-red-500/25 animate-pulse'
-          : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+      className={`p-1.5 transition-colors ${
+        isListening ? 'text-error' : 'text-white/30 hover:text-primary'
       }`}
-      aria-label={isListening ? 'Stop listening' : 'Search with voice'}
-      title={isListening ? 'Listening...' : 'Voice search'}
+      aria-label={isListening ? 'Listening...' : 'Voice search'}
+      title={isListening ? 'Listening...' : 'Search by voice'}
     >
       {isListening ? (
-        <>
-          <MicOff className="h-4 w-4" />
-          <span className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] text-white">
-            {transcript || 'Listening...'}
-          </span>
-        </>
+        <span className="relative flex items-center justify-center">
+          <MicOff className="w-4 h-4" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-error/30" />
+        </span>
       ) : (
-        <Mic className="h-4 w-4" />
+        <Mic className="w-4 h-4" />
       )}
     </button>
   )
 }
+
+export default VoiceSearch
