@@ -9,7 +9,8 @@ export interface Product {
   discount: number;
   stock: number;
   images: string[];
-  modelUrl: string;
+  modelUrl?: string | null;
+  modelUsdzUrl?: string | null;
   specifications: Specification[];
   reviews?: Review[];
   rating: number;

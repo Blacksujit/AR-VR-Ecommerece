@@ -55,8 +55,8 @@ const productSchema = mongoose.Schema(
     modelUsdzUrl: {
       type: String,
       validate: {
-        validator: (value) => !value || (/^https:\/\//i.test(value) && /\.usdz(?:[?#].*)?$/i.test(value)),
-        message: 'USDZ model URL must be an HTTPS .usdz asset',
+        validator: (value) => !value || (/^(https:\/\/.+\.usdz(?:[?#].*)?|\/models\/.+\.usdz)$/i.test(value)),
+        message: 'USDZ model URL must be an HTTPS .usdz asset or a /models/ storefront asset',
       },
     },
     specifications: [specificationSchema],

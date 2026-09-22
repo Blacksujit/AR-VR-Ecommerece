@@ -32,7 +32,7 @@
   --color-glass: rgba(13, 18, 26, 0.94);
   --color-glass-hover: rgba(25, 35, 46, 0.98);
   --color-glass-border: rgba(241, 239, 232, 0.14);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-geist);
   --font-display: var(--font-space-grotesk);
   --radius-control: 10px;
   --radius-surface: 12px;

@@ -21,10 +21,12 @@
     "firebase-admin": "^14.1.0",
     "helmet": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
+    "kafkajs": "^2.2.4",
     "mongoose": "^8.6.0",
     "morgan": "^1.10.0",
     "multer": "^2.2.0",
     "openai": "^6.45.0",
+    "redis": "^6.2.1",
     "resend": "^6.17.1",
     "stripe": "^22.3.0"
   },

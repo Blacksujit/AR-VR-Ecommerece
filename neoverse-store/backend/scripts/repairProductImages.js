@@ -4,7 +4,8 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product');
 
 const isUsableImageUrl = (value) =>
-  typeof value === 'string' && /^https:\/\//i.test(value.trim());
+  typeof value === 'string' &&
+  (/^https:\/\//i.test(value.trim()) || /^(\/images\/|\/models\/)/i.test(value.trim()));
 
 async function repairProductImages() {
   if (!process.env.MONGODB_URI) {
@@ -30,7 +31,7 @@ async function repairProductImages() {
       product.images = images;
       await product.save();
       changed += 1;
-      console.log(`${product.name}: retained ${images.length} HTTPS image(s)`);
+      console.log(`${product.name}: retained ${images.length} image(s)`);
     }
   }
 

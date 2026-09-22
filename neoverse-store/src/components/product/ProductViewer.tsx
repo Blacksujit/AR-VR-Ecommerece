@@ -3,7 +3,9 @@
 import { useState, useRef, Suspense, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, ContactShadows, Environment, Html, useProgress, useGLTF, useEnvironment } from '@react-three/drei'
-import { setConsoleFunction } from 'three'
+import { EffectComposer, Bloom, SSAO } from '@react-three/postprocessing'
+import { XR, useXR, createXRStore } from '@react-three/xr'
+import { setConsoleFunction, type Group } from 'three'
 import { Loader2, Minimize2, RotateCcw, Expand, Image as ImageIcon, Ruler, AlertTriangle } from 'lucide-react'
 
 // three.js r185 deprecated THREE.Clock (used internally by @react-three/fiber).
@@ -14,6 +16,8 @@ setConsoleFunction((type, message, ...params) => {
   else if (type === 'warn') console.warn(message, ...params)
   else console.log(message, ...params)
 })
+
+const xrStore = createXRStore({ controller: true, hand: true })
 
 // Preload the HDR environment map so useLoader doesn't suspend during render
 // (avoids "Cannot update a component while rendering a different component" in React 19 strict mode)
@@ -28,10 +32,20 @@ function isGlbModel(url?: string | null): url is string {
 }
 
 function ModelViewer({ modelUrl, autoRotate = true, onError }: { modelUrl: string; autoRotate?: boolean; onError: () => void }) {
+  return (
+    <XR store={xrStore}>
+      <SceneContent modelUrl={modelUrl} autoRotate={autoRotate} onError={onError} />
+    </XR>
+  )
+}
+
+function SceneContent({ modelUrl, autoRotate, onError }: { modelUrl: string; autoRotate: boolean; onError: () => void }) {
   const meshRef = useRef<Group>(null)
+  const xr = useXR()
+  const inSession = xr.session !== undefined
 
   useFrame((_, delta) => {
-    if (meshRef.current && autoRotate) meshRef.current.rotation.y += delta * 0.15
+    if (meshRef.current && autoRotate && !inSession) meshRef.current.rotation.y += delta * 0.15
   })
 
   return (
@@ -39,21 +53,72 @@ function ModelViewer({ modelUrl, autoRotate = true, onError }: { modelUrl: strin
       <ambientLight intensity={0.5} />
       <directionalLight position={[5, 5, 5]} intensity={0.8} />
       <directionalLight position={[-5, 5, -5]} intensity={0.3} />
+      <pointLight position={[0, 5, 0]} intensity={0.5} color="#89a6ff" distance={10} />
       <group ref={meshRef}>
         <GLTFModel url={modelUrl} onError={onError} />
       </group>
       <ContactShadows position={[0, -1.5, 0]} opacity={0.4} scale={5} blur={2} />
-      <Environment files="/hdri/potsdamer_platz_1k.hdr" />
-      <OrbitControls
-        enablePan={false}
-        minDistance={2}
-        maxDistance={8}
-        minPolarAngle={Math.PI / 6}
-        maxPolarAngle={Math.PI / 2}
-        autoRotate={autoRotate}
-        autoRotateSpeed={2}
-      />
+      <Environment files="/hdri/potsdamer_platz_1k.hdr" preset="studio" />
+      {!inSession && (
+        <OrbitControls
+          enablePan={false}
+          minDistance={2}
+          maxDistance={8}
+          minPolarAngle={Math.PI / 6}
+          maxPolarAngle={Math.PI / 2}
+          autoRotate={autoRotate}
+          autoRotateSpeed={2}
+        />
+      )}
+      <EffectComposer enableNormalPass={true}>
+        <Bloom
+          luminanceThreshold={0.5}
+          luminanceSmoothing={0.9}
+          height={300}
+          opacity={0.5}
+        />
+        <SSAO radius={20} intensity={0.5} luminanceInfluence={0.5} />
+      </EffectComposer>
     </Suspense>
+  )
+}
+
+function WebXRButton({ onSessionStart }: { onSessionStart: () => void }) {
+  const [supported, setSupported] = useState(false)
+  const [inSession, setInSession] = useState(false)
+
+  useEffect(() => {
+    if (navigator.xr) {
+      navigator.xr.isSessionSupported('immersive-vr').then(setSupported)
+    }
+  }, [])
+
+  const enterXR = async () => {
+    if (!navigator.xr) return
+    try {
+      const session = await navigator.xr.requestSession('immersive-vr', {
+        requiredFeatures: ['local-floor'],
+        optionalFeatures: ['hand-tracking', 'dom-overlay'],
+      })
+      setInSession(true)
+      onSessionStart()
+      session.addEventListener('sessionend', () => setInSession(false))
+    } catch (err) {
+      console.error('Failed to start XR session:', err)
+    }
+  }
+
+  if (!supported) return null
+
+  return (
+    <button
+      onClick={enterXR}
+      aria-label={inSession ? 'Exit VR' : 'Enter VR'}
+      className="flex items-center justify-center gap-1.5 rounded-lg bg-panel/60 px-3 py-1.5 text-xs text-paper backdrop-blur-sm transition-colors hover:bg-panel/80 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {inSession ? <Minimize2 className="h-3 w-3" /> : <Expand className="h-3 w-3" />}
+      <span>{inSession ? 'Exit VR' : 'Enter VR'}</span>
+    </button>
   )
 }
 
@@ -91,7 +156,11 @@ export default function ProductViewer({ modelUrl, modelUsdzUrl, isARSupported = 
   const [mounted, setMounted] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const hasModel = isGlbModel(modelUrl)
-  const hasArAsset = Boolean(isARSupported && hasModel && modelUsdzUrl && /^https:\/\//i.test(modelUsdzUrl) && /\.usdz(?:[?#].*)?$/i.test(modelUsdzUrl))
+  const hasArAsset = Boolean(
+    isARSupported && hasModel && modelUsdzUrl &&
+    ((/^https:\/\//i.test(modelUsdzUrl) && /\.usdz(?:[?#].*)?$/i.test(modelUsdzUrl)) ||
+      /^\/models\/.+\.usdz$/i.test(modelUsdzUrl))
+  )
   const inspectionModes = [hasModel && '3D', hasArAsset && 'AR', hasModel && isVRSupported && 'VR'].filter(Boolean)
 
   const toggleFullscreen = async () => {
@@ -167,7 +236,14 @@ export default function ProductViewer({ modelUrl, modelUsdzUrl, isARSupported = 
       className="group relative overflow-hidden rounded-2xl bg-ink"
       style={{ height: isFullscreen ? '100vh' : '500px' }}
     >
-      <Canvas camera={{ position: [0, 0, 5], fov: 45 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}>
+      <Canvas
+        camera={{ position: [0, 0, 5], fov: 45 }}
+        gl={{ antialias: true, alpha: true }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0)
+          gl.xr.enabled = true
+        }}
+      >
         <ModelViewer modelUrl={modelUrl} autoRotate={autoRotate} onError={() => setModelError(true)} />
       </Canvas>
       <div className="absolute left-4 top-4 rounded-full border border-line bg-ink/70 px-3 py-1 text-xs text-muted/80 backdrop-blur">
@@ -178,7 +254,12 @@ export default function ProductViewer({ modelUrl, modelUsdzUrl, isARSupported = 
           <RotateCcw className={`h-3 w-3 ${autoRotate ? 'text-electric' : ''}`} />
           {autoRotate ? 'Auto' : 'Manual'}
         </button>
-        <div className="rounded-lg bg-panel/60 px-3 py-1.5 text-xs text-muted backdrop-blur-sm">Drag to rotate · Scroll to zoom</div>
+        {hasModel && isVRSupported && (
+          <Suspense fallback={null}>
+            <WebXRButton onSessionStart={() => setAutoRotate(false)} />
+          </Suspense>
+        )}
+        <div className="rounded-lg bg-panel/60 px-3 py-1.5 text-xs text-muted backdrop-blur-sm">Drag to rotate · Scroll to zoom · Enter VR for full immersion</div>
       </div>
       <button onClick={toggleFullscreen} className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg bg-panel/60 text-paper backdrop-blur-sm transition-colors hover:bg-panel/80" aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}>
         {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Expand className="h-4 w-4" />}

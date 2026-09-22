@@ -25,6 +25,8 @@ const resendRoutes = require('./routes/resendRoutes');
 const userRoutes = require('./routes/userRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const { syncProductsAndCategories } = require('./services/externalProductService');
+const { initRedis, disconnect: disconnectRedis } = require('./services/redisService');
+const { initKafka, disconnect: disconnectKafka, isEnabled } = require('./services/kafkaService');
 const Product = require('./models/Product');
 
 const app = express();
@@ -156,11 +158,17 @@ app.use('/api/user', userRoutes);
 app.use('/api/cart', cartRoutes);
 
 app.get('/api', (req, res) => {
-  res.json({ message: 'NeoVerse Store API is running', source: 'DummyJSON' });
+  res.json({ message: 'NeoVerse Store API is running', source: 'neoverse-catalog' });
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime() });
+  const redisService = require('./services/redisService');
+  res.json({
+    status: 'ok',
+    uptime: process.uptime(),
+    redis: redisService.getClient() ? 'connected' : 'disconnected',
+    kafka: isEnabled() ? 'connected' : 'disabled',
+  });
 });
 
 
@@ -177,9 +185,20 @@ mongoose
   .connect(process.env.MONGODB_URI)
   .then(async () => {
     console.log('Connected to MongoDB');
+
+    await initRedis();
+    const kafka = await initKafka();
+
+    process.on('SIGTERM', async () => {
+      console.log('[Shutdown] Graceful shutdown...');
+      await disconnectKafka();
+      await disconnectRedis();
+      process.exit(0);
+    });
+
     const count = await Product.countDocuments();
     if (count === 0) {
-      console.log('Database empty — syncing from DummyJSON...');
+      console.log('Database empty — syncing curated NeoVerse catalog...');
       try {
         const result = await syncProductsAndCategories();
         console.log(`Sync complete: ${result.products} products, ${result.categories} categories`);

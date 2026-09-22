@@ -13,11 +13,19 @@ interface ARViewerProps {
 }
 
 function isGlbModel(url?: string | null): url is string {
-  return !!url && /^https:\/\//i.test(url) && /\.(glb|gltf)(?:[?#].*)?$/i.test(url)
+  if (!url) return false
+  return (
+    (/^https:\/\//i.test(url) && /\.(glb|gltf)(?:[?#].*)?$/i.test(url)) ||
+    /^\/models\/.+\.(glb|gltf)$/i.test(url)
+  )
 }
 
 function isUsdzModel(url?: string | null): url is string {
-  return !!url && /^https:\/\//i.test(url) && /\.usdz(?:[?#].*)?$/i.test(url)
+  if (!url) return false
+  return (
+    (/^https:\/\//i.test(url) && /\.usdz(?:[?#].*)?$/i.test(url)) ||
+    /^\/models\/.+\.usdz$/i.test(url)
+  )
 }
 
 export default function ARViewer({ modelUrl, modelUsdzUrl, productName, poster, arSupported = false }: ARViewerProps) {

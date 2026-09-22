@@ -19,6 +19,7 @@
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
     "@react-three/postprocessing": "^3.0.4",
+    "@react-three/xr": "^6.6.30",
     "@stripe/react-stripe-js": "^6.7.0",
     "@stripe/stripe-js": "^9.9.0",
     "@tanstack/react-query": "^5.101.2",
@@ -33,6 +34,7 @@
     "lucide-react": "^1.23.0",
     "mermaid": "^12.0.0",
     "next": "16.2.10",
+    "postprocessing": "^6.39.5",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.80.0",
@@ -43,8 +45,13 @@
     "zod": "^4.4.3",
     "zustand": "^5.0.14"
   },
+  "overrides": {
+    "stats-gl": {
+      "three": "$three"
+    }
+  },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
@@ -52,7 +59,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "react-doctor": "^0.9.14",
-    "tailwindcss": "^4",
+    "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
   }
 }

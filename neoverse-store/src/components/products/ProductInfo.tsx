@@ -42,7 +42,10 @@ export function ProductInfo({
   const discountedPrice = calculateDiscountedPrice(product.price, product.discount)
 
   const discountBadgeText = product.discount > 0 ? `-${product.discount}%` : null
-  const hasVerified3D = !!product.modelUrl && /^https:\/\//i.test(product.modelUrl) && /\.(glb|gltf)(?:[?#].*)?$/i.test(product.modelUrl)
+  const hasVerified3D =
+    !!product.modelUrl &&
+    ((/^https:\/\//i.test(product.modelUrl) && /\.(glb|gltf)(?:[?#].*)?$/i.test(product.modelUrl)) ||
+      /^\/models\/.+\.(glb|gltf)$/i.test(product.modelUrl))
   const hasVerifiedAR = hasVerified3D && product.isARSupported === true
   const hasVerifiedVR = hasVerified3D && product.isVRSupported === true
 
