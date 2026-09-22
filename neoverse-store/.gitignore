@@ -72,3 +72,6 @@ Thumbs.db
 **/.opencode/skills/brag/
 **/agent/skills/brag/
 **/brag-output*/
+
+# Kafka partial download (using Scoop install instead)
+kafka_2.13-3.7.0/

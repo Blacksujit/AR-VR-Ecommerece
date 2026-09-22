@@ -1,9 +1,8 @@
-version: "3.8"
-
 services:
   zookeeper:
     image: confluentinc/cp-zookeeper:7.6.1
     container_name: neoverse-zookeeper
+    restart: unless-stopped
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
@@ -21,6 +20,7 @@ services:
     depends_on:
       zookeeper:
         condition: service_healthy
+    restart: unless-stopped
     ports:
       - "9092:9092"
     environment:
