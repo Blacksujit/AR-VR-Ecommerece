@@ -126,6 +126,22 @@ app.use(cors({
 
 app.use(morgan('dev'));
 
+// Health and status routes sit before every rate limiter, so Render's
+// frequent health checks are never answered with 429.
+app.get('/api', (req, res) => {
+  res.json({ message: 'NeoVerse Store API is running', source: 'neoverse-catalog' });
+});
+
+app.get('/api/health', (req, res) => {
+  const redisService = require('./services/redisService');
+  res.json({
+    status: 'ok',
+    uptime: process.uptime(),
+    redis: redisService.getClient() ? 'connected' : 'disconnected',
+    kafka: isEnabled() ? 'connected' : 'disabled',
+  });
+});
+
 // Paid API limiters (applied before general limiter, so specific limits win)
 app.use('/api/ai', paidApiLimiter, aiRequestGuard);
 app.use('/api/upload', uploadLimiter);
@@ -156,22 +172,6 @@ app.use('/api/recommendations', recommendationRoutes);
 app.use('/api/email', resendRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/cart', cartRoutes);
-
-app.get('/api', (req, res) => {
-  res.json({ message: 'NeoVerse Store API is running', source: 'neoverse-catalog' });
-});
-
-app.get('/api/health', (req, res) => {
-  const redisService = require('./services/redisService');
-  res.json({
-    status: 'ok',
-    uptime: process.uptime(),
-    redis: redisService.getClient() ? 'connected' : 'disconnected',
-    kafka: isEnabled() ? 'connected' : 'disabled',
-  });
-});
-
-
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: 'Route not found' });
